@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useI18n } from "@/components/providers/i18n-provider"
+import { useToast } from "@/hooks/use-toast"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { LanguageToggle } from "@/components/ui/language-toggle"
 import { Mail, ArrowLeft, CheckCircle, Loader2, Zap } from "lucide-react"
@@ -15,6 +16,7 @@ import Link from "next/link"
 
 export default function ForgotPasswordPage() {
   const { t } = useI18n()
+  const { toast } = useToast()
   const [email, setEmail] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
@@ -23,10 +25,24 @@ export default function ForgotPasswordPage() {
     e.preventDefault()
     setIsLoading(true)
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 2000))
+    try {
+      // Simulate API call
+      await new Promise((resolve) => setTimeout(resolve, 2000))
 
-    setIsSuccess(true)
+      setIsSuccess(true)
+      toast({
+        title: t("language") === "vi" ? "Email đã được gửi!" : "Email sent!",
+        description: t("language") === "vi" ? "Kiểm tra hộp thư để nhận hướng dẫn đặt lại mật khẩu." : "Check your inbox for password reset instructions.",
+      })
+    } catch (error) {
+      console.error("Forgot password error:", error)
+      toast({
+        variant: "destructive",
+        title: t("language") === "vi" ? "Lỗi gửi email" : "Email send error",
+        description: t("language") === "vi" ? "Không thể gửi email. Vui lòng thử lại." : "Failed to send email. Please try again.",
+      })
+    }
+
     setIsLoading(false)
   }
 

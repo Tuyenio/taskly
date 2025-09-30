@@ -1,6 +1,7 @@
 "use client"
 import { useI18n } from "@/components/providers/i18n-provider"
 import { useAuth } from "@/components/providers/auth-provider"
+import { useToast } from "@/hooks/use-toast"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { LanguageToggle } from "@/components/ui/language-toggle"
 import { Button } from "@/components/ui/button"
@@ -20,6 +21,15 @@ import { Search, Bell, Plus, Command, User, LogOut, Settings } from "lucide-reac
 export function Header() {
   const { t } = useI18n()
   const { user, logout } = useAuth()
+  const { toast } = useToast()
+
+  const handleLogout = () => {
+    logout()
+    toast({
+      title: t("language") === "vi" ? "Đã đăng xuất" : "Logged out",
+      description: t("language") === "vi" ? "Bạn đã đăng xuất thành công." : "You have been logged out successfully.",
+    })
+  }
 
   return (
     <header className="h-16 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-40">
@@ -115,7 +125,7 @@ export function Header() {
                 <span>{t("nav.settings")}</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={logout} className="text-destructive">
+              <DropdownMenuItem onClick={handleLogout} className="text-destructive">
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>{t("language") === "vi" ? "Đăng xuất" : "Logout"}</span>
               </DropdownMenuItem>

@@ -9,11 +9,17 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useI18n } from "@/components/providers/i18n-provider"
+import { useAuth } from "@/components/providers/auth-provider"
+import { useToast } from "@/hooks/use-toast"
 import { Eye, EyeOff, Mail, Lock, User, Building, Loader2, CheckCircle } from "lucide-react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 
 export function RegisterForm() {
   const { t } = useI18n()
+  const { login } = useAuth()
+  const { toast } = useToast()
+  const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -29,6 +35,45 @@ export function RegisterForm() {
   })
 
   const handleNext = () => {
+    // Validate current step before proceeding
+    if (currentStep === 1) {
+      if (!formData.firstName || !formData.lastName || !formData.email || !formData.password) {
+        toast({
+          variant: "destructive",
+          title: t("language") === "vi" ? "Thông tin thiếu" : "Missing information",
+          description: t("language") === "vi" ? "Vui lòng điền đầy đủ thông tin." : "Please fill in all required fields.",
+        })
+        return
+      }
+      if (formData.password.length < 8) {
+        toast({
+          variant: "destructive",
+          title: t("language") === "vi" ? "Mật khẩu yếu" : "Weak password",
+          description: t("language") === "vi" ? "Mật khẩu phải có ít nhất 8 ký tự." : "Password must be at least 8 characters long.",
+        })
+        return
+      }
+    }
+    
+    if (currentStep === 2) {
+      if (!formData.workspaceType) {
+        toast({
+          variant: "destructive",
+          title: t("language") === "vi" ? "Chưa chọn loại workspace" : "Workspace type not selected",
+          description: t("language") === "vi" ? "Vui lòng chọn loại workspace." : "Please select a workspace type.",
+        })
+        return
+      }
+      if (formData.workspaceType !== "personal" && !formData.companyName) {
+        toast({
+          variant: "destructive",
+          title: t("language") === "vi" ? "Thiếu thông tin công ty" : "Missing company information",
+          description: t("language") === "vi" ? "Vui lòng nhập tên công ty." : "Please enter company name.",
+        })
+        return
+      }
+    }
+    
     if (currentStep < 3) setCurrentStep(currentStep + 1)
   }
 
@@ -40,10 +85,40 @@ export function RegisterForm() {
     e.preventDefault()
     setIsLoading(true)
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 2000))
+    try {
+      // Simulate registration API call
+      await new Promise((resolve) => setTimeout(resolve, 2000))
 
-    setCurrentStep(4) // Success step
+      // Auto-login after successful registration
+      const success = await login(formData.email, formData.password)
+      
+      if (success) {
+        // Show success step briefly then redirect
+        setCurrentStep(4)
+        toast({
+          title: t("language") === "vi" ? "Đăng ký thành công!" : "Registration successful!",
+          description: t("language") === "vi" ? "Đang chuyển hướng đến dashboard..." : "Redirecting to dashboard...",
+        })
+        setTimeout(() => {
+          router.push("/dashboard")
+        }, 2000)
+      } else {
+        setCurrentStep(4)
+        toast({
+          variant: "destructive",
+          title: t("language") === "vi" ? "Lỗi đăng nhập" : "Login error",
+          description: t("language") === "vi" ? "Đăng ký thành công nhưng đăng nhập thất bại. Vui lòng đăng nhập thủ công." : "Registration successful but login failed. Please log in manually.",
+        })
+      }
+    } catch (error) {
+      console.error("Registration error:", error)
+      toast({
+        variant: "destructive",
+        title: t("language") === "vi" ? "Lỗi đăng ký" : "Registration error",
+        description: t("language") === "vi" ? "Đã xảy ra lỗi trong quá trình đăng ký. Vui lòng thử lại." : "An error occurred during registration. Please try again.",
+      })
+    }
+
     setIsLoading(false)
   }
 

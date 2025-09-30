@@ -3,17 +3,23 @@
 import type React from "react"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { useI18n } from "@/components/providers/i18n-provider"
+import { useAuth } from "@/components/providers/auth-provider"
+import { useToast } from "@/hooks/use-toast"
 import { Eye, EyeOff, Mail, Lock, Loader2 } from "lucide-react"
 import Link from "next/link"
 
 export function LoginForm() {
   const { t } = useI18n()
+  const { login } = useAuth()
+  const { toast } = useToast()
+  const router = useRouter()
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [formData, setFormData] = useState({
@@ -24,13 +30,44 @@ export function LoginForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    
+    // Basic validation
+    if (!formData.email || !formData.password) {
+      toast({
+        variant: "destructive",
+        title: t("language") === "vi" ? "Thông tin thiếu" : "Missing information",
+        description: t("language") === "vi" ? "Vui lòng điền email và mật khẩu." : "Please enter email and password.",
+      })
+      return
+    }
+
     setIsLoading(true)
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 2000))
-
-    // Redirect to dashboard (placeholder)
-    window.location.href = "/dashboard"
+    try {
+      const success = await login(formData.email, formData.password)
+      
+      if (success) {
+        toast({
+          title: t("language") === "vi" ? "Đăng nhập thành công!" : "Login successful!",
+          description: t("language") === "vi" ? "Đang chuyển hướng đến dashboard..." : "Redirecting to dashboard...",
+        })
+        // Redirect to dashboard on successful login
+        router.push("/dashboard")
+      } else {
+        toast({
+          variant: "destructive",
+          title: t("language") === "vi" ? "Đăng nhập thất bại" : "Login failed",
+          description: t("language") === "vi" ? "Email hoặc mật khẩu không đúng." : "Invalid credentials. Please try again.",
+        })
+      }
+    } catch (error) {
+      console.error("Login error:", error)
+      toast({
+        variant: "destructive",
+        title: t("language") === "vi" ? "Lỗi hệ thống" : "System error",
+        description: t("language") === "vi" ? "Đã xảy ra lỗi. Vui lòng thử lại." : "An error occurred. Please try again.",
+      })
+    }
 
     setIsLoading(false)
   }

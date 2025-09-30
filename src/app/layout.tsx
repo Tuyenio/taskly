@@ -8,6 +8,7 @@ import { Suspense } from "react"
 import { ThemeProvider } from "@/components/providers/theme-provider"
 import { I18nProvider } from "@/components/providers/i18n-provider"
 import { AuthProvider } from "@/components/providers/auth-provider"
+import { ErrorBoundary } from "@/components/ui/error-boundary"
 import { Toaster } from "@/components/ui/toaster"
 
 const inter = Inter({
@@ -36,15 +37,17 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange={false}>
-          <AuthProvider>
-            <Suspense fallback={null}>
-              <I18nProvider>{children}</I18nProvider>
-            </Suspense>
-          </AuthProvider>
-        </ThemeProvider>
-        <Toaster />
-        <Analytics />
+        <ErrorBoundary>
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange={false}>
+            <AuthProvider>
+              <Suspense fallback={null}>
+                <I18nProvider>{children}</I18nProvider>
+              </Suspense>
+            </AuthProvider>
+          </ThemeProvider>
+          <Toaster />
+          <Analytics />
+        </ErrorBoundary>
       </body>
     </html>
   )

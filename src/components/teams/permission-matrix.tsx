@@ -237,7 +237,7 @@ export function PermissionMatrix() {
 
         <CardContent className="space-y-6">
           {/* Role Selection */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-end gap-4">
             <div className="space-y-2">
               <label className="text-sm font-medium">{t("language") === "vi" ? "Chọn vai trò" : "Select Role"}</label>
               <Select value={selectedRole} onValueChange={setSelectedRole}>
@@ -256,7 +256,7 @@ export function PermissionMatrix() {
                 </SelectContent>
               </Select>
             </div>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" className="h-10">
               <Plus className="h-4 w-4 mr-2" />
               {t("language") === "vi" ? "Vai trò tùy chỉnh" : "Custom Role"}
             </Button>

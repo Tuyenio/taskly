@@ -1,8 +1,18 @@
 import { openai } from "@ai-sdk/openai"
 import { streamText } from "ai"
+import { NextResponse } from "next/server"
 
 export async function POST(req: Request) {
-  const { messages, context } = await req.json()
+  try {
+    const { messages, context } = await req.json()
+
+    // Check if OpenAI API key is available
+    if (!process.env.OPENAI_API_KEY) {
+      return NextResponse.json({
+        error: "AI service is currently unavailable. Please try again later.",
+        fallbackResponse: "I'm sorry, but I'm currently unable to provide AI assistance. However, I'd recommend checking your task priorities and focusing on the most important items first."
+      }, { status: 503 })
+    }
 
   // Add system context for work management
   const systemMessage = {
@@ -26,5 +36,12 @@ export async function POST(req: Request) {
     temperature: 0.7,
   })
 
-  return result.toDataStreamResponse()
+    return result.toDataStreamResponse()
+  } catch (error) {
+    console.error("AI chat error:", error)
+    return NextResponse.json({
+      error: "Failed to process chat request",
+      fallbackResponse: "I'm sorry, I encountered an error. Please try asking your question again or contact support if the issue persists."
+    }, { status: 500 })
+  }
 }

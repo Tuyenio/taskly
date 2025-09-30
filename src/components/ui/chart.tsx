@@ -287,13 +287,14 @@ function ChartLegendContent({
         className,
       )}
     >
-      {payload.map((item: ChartPayloadItem, index: number) => {
-        const key = `${nameKey || item.dataKey || 'value'}`
-        const itemConfig = getPayloadConfigFromPayload(config, item, key)
+      {payload.map((item: unknown, index: number) => {
+        const chartItem = item as ChartPayloadItem
+        const key = `${nameKey || chartItem.dataKey || 'value'}`
+        const itemConfig = getPayloadConfigFromPayload(config, chartItem, key)
 
         return (
           <div
-            key={item.value}
+            key={chartItem.value}
             className={
               '[&>svg]:text-muted-foreground flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3'
             }
@@ -304,7 +305,7 @@ function ChartLegendContent({
               <div
                 className="h-2 w-2 shrink-0 rounded-[2px]"
                 style={{
-                  backgroundColor: item.color,
+                  backgroundColor: chartItem.color,
                 }}
               />
             )}
