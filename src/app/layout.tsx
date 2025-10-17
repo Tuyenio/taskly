@@ -40,9 +40,13 @@ export default function RootLayout({
         <ErrorBoundary>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange={false}>
             <AuthProvider>
-              <Suspense fallback={null}>
-                <I18nProvider>{children}</I18nProvider>
-              </Suspense>
+              <I18nProvider>
+                <Suspense fallback={<div className="min-h-screen flex items-center justify-center">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                </div>}>
+                  {children}
+                </Suspense>
+              </I18nProvider>
             </AuthProvider>
           </ThemeProvider>
           <Toaster />

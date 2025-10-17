@@ -1,31 +1,46 @@
+"use client"
+
 import { LoginForm } from "@/components/auth/login-form"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { LanguageToggle } from "@/components/ui/language-toggle"
+import { ClientOnly } from "@/components/ui/client-only"
+import { useI18n } from "@/components/providers/i18n-provider"
 import { Zap } from "lucide-react"
 import Link from "next/link"
 
 export default function LoginPage() {
+  const { t } = useI18n()
   return (
-    <div className="min-h-screen flex">
+    <ClientOnly fallback={
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    }>
+      <div className="min-h-screen flex">
       {/* Left side - Illustration */}
       <div className="hidden lg:flex lg:flex-1 bg-gradient-to-br from-primary/10 via-primary/5 to-background relative overflow-hidden">
         <div className="absolute inset-0 bg-grid-pattern opacity-5" />
         <div className="flex flex-col justify-center px-12 relative z-10">
           <div className="max-w-md">
             <h1 className="text-4xl font-bold mb-6 text-balance">
-              Welcome to the future of <span className="text-gradient">work management</span>
+              {t("language") === "vi" ? (
+                <>Chào mừng đến với tương lai của <span className="text-gradient">quản lý công việc</span></>
+              ) : (
+                <>Welcome to the future of <span className="text-gradient">work management</span></>
+              )}
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              Join thousands of teams who trust WorkOS to streamline their workflow and boost productivity with
-              AI-powered insights.
+              {t("language") === "vi" 
+                ? "Tham gia hàng nghìn nhóm tin tưởng WorkOS để tối ưu hóa quy trình làm việc và tăng năng suất với thông tin chi tiết được hỗ trợ bởi AI."
+                : "Join thousands of teams who trust WorkOS to streamline their workflow and boost productivity with AI-powered insights."}
             </p>
 
             <div className="mt-12 space-y-6">
               {[
-                "AI-powered task prioritization",
-                "Real-time team collaboration",
-                "Advanced analytics & reporting",
-                "Enterprise-grade security",
+                t("language") === "vi" ? "Ưu tiên nhiệm vụ được hỗ trợ bởi AI" : "AI-powered task prioritization",
+                t("language") === "vi" ? "Cộng tác nhóm thời gian thực" : "Real-time team collaboration",
+                t("language") === "vi" ? "Phân tích & báo cáo nâng cao" : "Advanced analytics & reporting",
+                t("language") === "vi" ? "Bảo mật cấp doanh nghiệp" : "Enterprise-grade security",
               ].map((feature, index) => (
                 <div key={index} className="flex items-center gap-3">
                   <div className="w-2 h-2 rounded-full bg-primary" />
@@ -57,6 +72,7 @@ export default function LoginPage() {
           <LoginForm />
         </div>
       </div>
-    </div>
+      </div>
+    </ClientOnly>
   )
 }

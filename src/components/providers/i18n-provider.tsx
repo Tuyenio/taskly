@@ -214,8 +214,10 @@ const translations = {
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>("vi")
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
+    setMounted(true)
     const savedLang = localStorage.getItem("workos-language") as Language
     if (savedLang && (savedLang === "en" || savedLang === "vi")) {
       setLanguage(savedLang)
@@ -224,10 +226,13 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   const handleSetLanguage = (lang: Language) => {
     setLanguage(lang)
-    localStorage.setItem("workos-language", lang)
+    if (mounted) {
+      localStorage.setItem("workos-language", lang)
+    }
   }
 
   const t = (key: string): string => {
+    if (!mounted) return key
     return translations[language][key as keyof (typeof translations)[typeof language]] || key
   }
 

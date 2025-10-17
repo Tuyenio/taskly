@@ -7,6 +7,12 @@ import { KanbanBoard } from "@/components/tasks/kanban-board"
 import { CalendarView } from "@/components/tasks/calendar-view"
 import { TimelineView } from "@/components/tasks/timeline-view"
 import { TaskDetailPanel } from "@/components/tasks/task-detail-panel"
+import { CreateTaskDialog } from "@/components/ui/create-task-dialog"
+import { TaskDetailDialog } from "@/components/ui/task-detail-dialog"
+import { EditTaskDialog } from "@/components/ui/edit-task-dialog"
+import { ShareTaskDialog } from "@/components/ui/share-task-dialog"
+import { DeleteTaskDialog } from "@/components/ui/delete-task-dialog"
+import { TimeTrackingDialog } from "@/components/ui/time-tracking-dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useI18n } from "@/components/providers/i18n-provider"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -65,6 +71,14 @@ export default function TasksPage() {
   const [statusFilter, setStatusFilter] = useState("all")
   const [priorityFilter, setPriorityFilter] = useState("all")
   const [assigneeFilter, setAssigneeFilter] = useState("all")
+
+  // Dialog states
+  const [taskDetailOpen, setTaskDetailOpen] = useState(false)
+  const [editTaskOpen, setEditTaskOpen] = useState(false)
+  const [shareTaskOpen, setShareTaskOpen] = useState(false)
+  const [deleteTaskOpen, setDeleteTaskOpen] = useState(false)
+  const [timeTrackingOpen, setTimeTrackingOpen] = useState(false)
+  const [selectedTask, setSelectedTask] = useState<any>(null)
 
   // Enhanced task data
   const tasks = [
@@ -272,65 +286,15 @@ export default function TasksPage() {
               <Download className="h-4 w-4 mr-2" />
               {t("language") === "vi" ? "Xuất" : "Export"}
             </Button>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={() => setTimeTrackingOpen(true)}>
               <Timer className="h-4 w-4 mr-2" />
               {t("language") === "vi" ? "Theo dõi thời gian" : "Time Tracker"}
             </Button>
-            <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-              <DialogTrigger asChild>
-                <Button>
-                  <Plus className="h-4 w-4 mr-2" />
-                  {t("language") === "vi" ? "Nhiệm vụ mới" : "New Task"}
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-lg">
-                <DialogHeader>
-                  <DialogTitle>
-                    {t("language") === "vi" ? "Tạo nhiệm vụ mới" : "Create New Task"}
-                  </DialogTitle>
-                  <DialogDescription>
-                    {t("language") === "vi" 
-                      ? "Tạo một nhiệm vụ mới và gán cho thành viên trong nhóm"
-                      : "Create a new task and assign it to team members"}
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <Input placeholder={t("language") === "vi" ? "Tiêu đề nhiệm vụ" : "Task title"} />
-                  <Input placeholder={t("language") === "vi" ? "Mô tả" : "Description"} />
-                  <div className="grid grid-cols-2 gap-4">
-                    <Select>
-                      <SelectTrigger>
-                        <SelectValue placeholder={t("language") === "vi" ? "Độ ưu tiên" : "Priority"} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="high">{t("language") === "vi" ? "Cao" : "High"}</SelectItem>
-                        <SelectItem value="medium">{t("language") === "vi" ? "Trung bình" : "Medium"}</SelectItem>
-                        <SelectItem value="low">{t("language") === "vi" ? "Thấp" : "Low"}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <Select>
-                      <SelectTrigger>
-                        <SelectValue placeholder={t("language") === "vi" ? "Người thực hiện" : "Assignee"} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="1">Sarah Wilson</SelectItem>
-                        <SelectItem value="2">Mike Chen</SelectItem>
-                        <SelectItem value="3">Emily Davis</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <Input type="date" placeholder={t("language") === "vi" ? "Hạn chót" : "Due date"} />
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
-                    {t("language") === "vi" ? "Hủy" : "Cancel"}
-                  </Button>
-                  <Button onClick={() => setIsCreateDialogOpen(false)}>
-                    {t("language") === "vi" ? "Tạo nhiệm vụ" : "Create Task"}
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+            <CreateTaskDialog open={isCreateDialogOpen} onClose={() => setIsCreateDialogOpen(false)} />
+            <Button onClick={() => setIsCreateDialogOpen(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              {t("language") === "vi" ? "Nhiệm vụ mới" : "New Task"}
+            </Button>
           </div>
         </div>
 
@@ -597,22 +561,34 @@ export default function TasksPage() {
                           <DropdownMenuLabel>{t("language") === "vi" ? "Hành động" : "Actions"}</DropdownMenuLabel>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem onClick={() => {
-                            setSelectedTaskId(task.id)
-                            setIsDetailPanelOpen(true)
+                            setSelectedTask(task)
+                            setTaskDetailOpen(true)
                           }}>
                             <Eye className="h-4 w-4 mr-2" />
                             {t("language") === "vi" ? "Xem chi tiết" : "View Details"}
                           </DropdownMenuItem>
-                          <DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => {
+                            setSelectedTask(task)
+                            setEditTaskOpen(true)
+                          }}>
                             <Edit className="h-4 w-4 mr-2" />
                             {t("language") === "vi" ? "Chỉnh sửa" : "Edit"}
                           </DropdownMenuItem>
-                          <DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => {
+                            setSelectedTask(task)
+                            setShareTaskOpen(true)
+                          }}>
                             <Share className="h-4 w-4 mr-2" />
                             {t("language") === "vi" ? "Chia sẻ" : "Share"}
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem className="text-destructive">
+                          <DropdownMenuItem 
+                            className="text-destructive"
+                            onClick={() => {
+                              setSelectedTask(task)
+                              setDeleteTaskOpen(true)
+                            }}
+                          >
                             <Trash2 className="h-4 w-4 mr-2" />
                             {t("language") === "vi" ? "Xóa" : "Delete"}
                           </DropdownMenuItem>
@@ -657,6 +633,36 @@ export default function TasksPage() {
           isOpen={isDetailPanelOpen}
           onClose={() => setIsDetailPanelOpen(false)}
           taskId={selectedTaskId}
+        />
+
+        {/* Dialog Components */}
+        <TaskDetailDialog 
+          open={taskDetailOpen}
+          onClose={() => setTaskDetailOpen(false)}
+          taskId={selectedTask?.id}
+        />
+        
+        <EditTaskDialog 
+          open={editTaskOpen}
+          onClose={() => setEditTaskOpen(false)}
+          taskId={selectedTask?.id}
+        />
+        
+        <ShareTaskDialog 
+          open={shareTaskOpen}
+          onClose={() => setShareTaskOpen(false)}
+          taskId={selectedTask?.id}
+        />
+        
+        <DeleteTaskDialog 
+          open={deleteTaskOpen}
+          onClose={() => setDeleteTaskOpen(false)}
+          taskId={selectedTask?.id}
+        />
+        
+        <TimeTrackingDialog 
+          open={timeTrackingOpen}
+          onClose={() => setTimeTrackingOpen(false)}
         />
       </div>
     </DashboardLayout>

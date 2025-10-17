@@ -6,6 +6,8 @@ import { RecentActivity } from "@/components/dashboard/recent-activity"
 import { QuickStats } from "@/components/dashboard/quick-stats"
 import { AISuggestions } from "@/components/ai/ai-suggestions"
 import { AIChatPanel } from "@/components/ai/ai-chat-panel"
+import { ExportReportDialog } from "@/components/ui/export-report-dialog"
+import { NotificationCenter } from "@/components/ui/notification-center"
 import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -42,6 +44,8 @@ import { useI18n } from "@/components/providers/i18n-provider"
 export default function DashboardPage() {
   const [isChatMinimized, setIsChatMinimized] = useState(true)
   const [selectedTimeframe, setSelectedTimeframe] = useState("week")
+  const [isExportDialogOpen, setIsExportDialogOpen] = useState(false)
+  const [isNotificationCenterOpen, setIsNotificationCenterOpen] = useState(false)
   const { t } = useI18n()
 
   // Enhanced mock data with more realistic information
@@ -153,10 +157,26 @@ export default function DashboardPage() {
 
   // Quick actions
   const quickActions = [
-    { label: t("language") === "vi" ? "Tạo nhiệm vụ" : "Create Task", icon: Plus, action: () => {} },
-    { label: t("language") === "vi" ? "Dự án mới" : "New Project", icon: Target, action: () => {} },
-    { label: t("language") === "vi" ? "Mời thành viên" : "Invite Member", icon: Users, action: () => {} },
-    { label: t("language") === "vi" ? "Báo cáo" : "Generate Report", icon: BarChart3, action: () => {} },
+    { 
+      label: t("language") === "vi" ? "Tạo nhiệm vụ" : "Create Task", 
+      icon: Plus, 
+      action: () => window.location.href = "/dashboard/tasks?action=create"
+    },
+    { 
+      label: t("language") === "vi" ? "Dự án mới" : "New Project", 
+      icon: Target, 
+      action: () => window.location.href = "/dashboard/projects?action=create"
+    },
+    { 
+      label: t("language") === "vi" ? "Mời thành viên" : "Invite Member", 
+      icon: Users, 
+      action: () => window.location.href = "/dashboard/teams?action=invite"
+    },
+    { 
+      label: t("language") === "vi" ? "Lịch họp" : "Schedule Meeting", 
+      icon: Calendar, 
+      action: () => window.location.href = "/dashboard/calendar?action=create"
+    },
   ]
 
   const getStatusColor = (status: string) => {
@@ -206,11 +226,11 @@ export default function DashboardPage() {
               <RefreshCw className="h-4 w-4 mr-2" />
               {t("language") === "vi" ? "Làm mới" : "Refresh"}
             </Button>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={() => setIsExportDialogOpen(true)}>
               <Download className="h-4 w-4 mr-2" />
               {t("language") === "vi" ? "Xuất báo cáo" : "Export Report"}
             </Button>
-            <Button size="sm">
+            <Button size="sm" onClick={() => setIsNotificationCenterOpen(true)}>
               <Bell className="h-4 w-4 mr-2" />
               {t("language") === "vi" ? "Thông báo" : "Notifications"}
             </Button>
@@ -529,6 +549,17 @@ export default function DashboardPage() {
         isMinimized={isChatMinimized}
         onToggleMinimize={() => setIsChatMinimized(!isChatMinimized)}
         context="Enhanced Dashboard - helping with advanced task and project management with analytics"
+      />
+
+      {/* Dialog Components */}
+      <ExportReportDialog
+        open={isExportDialogOpen}
+        onClose={() => setIsExportDialogOpen(false)}
+      />
+      
+      <NotificationCenter
+        open={isNotificationCenterOpen}
+        onClose={() => setIsNotificationCenterOpen(false)}
       />
     </DashboardLayout>
   )

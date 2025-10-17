@@ -1,9 +1,11 @@
 "use client"
+import { useState } from "react"
 import { useI18n } from "@/components/providers/i18n-provider"
 import { useAuth } from "@/components/providers/auth-provider"
 import { useToast } from "@/hooks/use-toast"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { LanguageToggle } from "@/components/ui/language-toggle"
+import { ProfileDialog } from "@/components/ui/profile-dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -17,11 +19,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Search, Bell, Plus, Command, User, LogOut, Settings } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 export function Header() {
   const { t } = useI18n()
   const { user, logout } = useAuth()
   const { toast } = useToast()
+  const router = useRouter()
+  const [isProfileDialogOpen, setIsProfileDialogOpen] = useState(false)
 
   const handleLogout = () => {
     logout()
@@ -29,6 +34,14 @@ export function Header() {
       title: t("language") === "vi" ? "Đã đăng xuất" : "Logged out",
       description: t("language") === "vi" ? "Bạn đã đăng xuất thành công." : "You have been logged out successfully.",
     })
+  }
+
+  const handleProfileClick = () => {
+    router.push('/dashboard/settings')
+  }
+
+  const handleSettingsClick = () => {
+    router.push('/dashboard/settings')
   }
 
   return (
@@ -116,11 +129,11 @@ export function Header() {
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={handleProfileClick}>
                 <User className="mr-2 h-4 w-4" />
                 <span>{t("language") === "vi" ? "Hồ sơ" : "Profile"}</span>
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={handleSettingsClick}>
                 <Settings className="mr-2 h-4 w-4" />
                 <span>{t("nav.settings")}</span>
               </DropdownMenuItem>
@@ -133,6 +146,12 @@ export function Header() {
           </DropdownMenu>
         </div>
       </div>
+
+      {/* Profile Dialog */}
+      <ProfileDialog
+        open={isProfileDialogOpen}
+        onClose={() => setIsProfileDialogOpen(false)}
+      />
     </header>
   )
 }

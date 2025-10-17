@@ -22,6 +22,7 @@ import {
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
+import { useEffect, useState } from "react"
 
 interface SidebarProps {
   collapsed: boolean
@@ -31,6 +32,16 @@ interface SidebarProps {
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const { t } = useI18n()
   const pathname = usePathname()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  // Return null during SSR to prevent hydration mismatch
+  if (!mounted) {
+    return null
+  }
 
   const navigation = [
     {

@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { KanbanTaskDialog } from "@/components/ui/kanban-task-dialog"
 import { useI18n } from "@/components/providers/i18n-provider"
-import { MoreHorizontal, Plus, Calendar, Flag, MessageSquare, Paperclip, CheckSquare, Clock, Eye } from "lucide-react"
+import { MoreHorizontal, Plus, Calendar, Flag, MessageSquare, Paperclip, CheckSquare, Clock, Eye, Edit, Copy, Trash2 } from "lucide-react"
 
 interface Task {
   id: string
@@ -37,6 +38,11 @@ interface Column {
 
 export function KanbanBoard() {
   const { t } = useI18n()
+  const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false)
+  const [taskDialogMode, setTaskDialogMode] = useState<"create" | "edit">("create")
+  const [selectedColumnId, setSelectedColumnId] = useState<string>("")
+  const [selectedTaskId, setSelectedTaskId] = useState<string>("")
+  const [selectedTask, setSelectedTask] = useState<Task | undefined>()
 
   const [columns, setColumns] = useState<Column[]>([
     {
@@ -205,13 +211,55 @@ export function KanbanBoard() {
     })
   }
 
+  const handleCreateTask = (columnId: string) => {
+    setSelectedColumnId(columnId)
+    setTaskDialogMode("create")
+    setSelectedTask(undefined)
+    setIsTaskDialogOpen(true)
+  }
+
+  const handleEditTask = (task: Task) => {
+    setSelectedTask(task)
+    setSelectedTaskId(task.id)
+    setTaskDialogMode("edit")
+    setIsTaskDialogOpen(true)
+  }
+
+  const handleDuplicateTask = (task: Task) => {
+    // Create a copy of the task with a new ID
+    const newTask = {
+      ...task,
+      id: Date.now().toString(),
+      title: `${task.title} (Copy)`
+    }
+    
+    setColumns((prevColumns) => {
+      const newColumns = [...prevColumns]
+      const column = newColumns.find(col => col.tasks.some(t => t.id === task.id))
+      if (column) {
+        column.tasks.push(newTask)
+      }
+      return newColumns
+    })
+  }
+
+  const handleDeleteTask = (taskId: string) => {
+    setColumns((prevColumns) => {
+      const newColumns = [...prevColumns]
+      newColumns.forEach((column) => {
+        column.tasks = column.tasks.filter(task => task.id !== taskId)
+      })
+      return newColumns
+    })
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold">{t("language") === "vi" ? "Bảng Kanban" : "Kanban Board"}</h2>
-        <Button>
+        <Button onClick={() => handleCreateTask("todo")}>
           <Plus className="h-4 w-4 mr-2" />
-          {t("tasks.new_task")}
+          {t("language") === "vi" ? "Công việc mới" : "New Task"}
         </Button>
       </div>
 
@@ -259,9 +307,21 @@ export function KanbanBoard() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="glass">
-                              <DropdownMenuItem>{t("common.edit")}</DropdownMenuItem>
-                              <DropdownMenuItem>{t("language") === "vi" ? "Sao chép" : "Duplicate"}</DropdownMenuItem>
-                              <DropdownMenuItem className="text-destructive">{t("common.delete")}</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleEditTask(task)}>
+                                <Edit className="h-4 w-4 mr-2" />
+                                {t("language") === "vi" ? "Sửa" : "Edit"}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleDuplicateTask(task)}>
+                                <Copy className="h-4 w-4 mr-2" />
+                                {t("language") === "vi" ? "Sao chép" : "Duplicate"}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem 
+                                className="text-destructive"
+                                onClick={() => handleDeleteTask(task.id)}
+                              >
+                                <Trash2 className="h-4 w-4 mr-2" />
+                                {t("language") === "vi" ? "Xóa" : "Delete"}
+                              </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
@@ -334,6 +394,7 @@ export function KanbanBoard() {
                 <Button
                   variant="ghost"
                   className="w-full h-12 border-2 border-dashed border-muted-foreground/25 hover:border-muted-foreground/50"
+                  onClick={() => handleCreateTask(column.id)}
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   {t("language") === "vi" ? "Thêm thẻ" : "Add card"}
@@ -343,6 +404,16 @@ export function KanbanBoard() {
           )
         })}
       </div>
+
+      {/* Task Dialog */}
+      <KanbanTaskDialog
+        open={isTaskDialogOpen}
+        onClose={() => setIsTaskDialogOpen(false)}
+        mode={taskDialogMode}
+        columnId={selectedColumnId}
+        taskId={selectedTaskId}
+        task={selectedTask}
+      />
     </div>
   )
 }

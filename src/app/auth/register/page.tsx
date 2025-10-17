@@ -1,30 +1,45 @@
+"use client"
+
 import { RegisterForm } from "@/components/auth/register-form"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { LanguageToggle } from "@/components/ui/language-toggle"
+import { ClientOnly } from "@/components/ui/client-only"
+import { useI18n } from "@/components/providers/i18n-provider"
 import { Zap } from "lucide-react"
 import Link from "next/link"
 
 export default function RegisterPage() {
+  const { t } = useI18n()
   return (
-    <div className="min-h-screen flex">
+    <ClientOnly fallback={
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    }>
+      <div className="min-h-screen flex">
       {/* Left side - Illustration */}
       <div className="hidden lg:flex lg:flex-1 bg-gradient-to-br from-primary/10 via-primary/5 to-background relative overflow-hidden">
         <div className="absolute inset-0 bg-grid-pattern opacity-5" />
         <div className="flex flex-col justify-center px-12 relative z-10">
           <div className="max-w-md">
             <h1 className="text-4xl font-bold mb-6 text-balance">
-              Start your journey with <span className="text-gradient">WorkOS</span>
+              {t("language") === "vi" ? (
+                <>Bắt đầu hành trình của bạn với <span className="text-gradient">WorkOS</span></>
+              ) : (
+                <>Start your journey with <span className="text-gradient">WorkOS</span></>
+              )}
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              Create your account in just a few steps and join the revolution in work management. No credit card
-              required.
+              {t("language") === "vi" 
+                ? "Tạo tài khoản của bạn chỉ trong vài bước và tham gia cuộc cách mạng trong quản lý công việc. Không cần thẻ tín dụng."
+                : "Create your account in just a few steps and join the revolution in work management. No credit card required."}
             </p>
 
             <div className="mt-12 grid grid-cols-3 gap-6 text-center">
               {[
-                { number: "50K+", label: "Active Users" },
-                { number: "99.9%", label: "Uptime" },
-                { number: "24/7", label: "Support" },
+                { number: "50K+", label: t("language") === "vi" ? "Người dùng hoạt động" : "Active Users" },
+                { number: "99.9%", label: t("language") === "vi" ? "Thời gian hoạt động" : "Uptime" },
+                { number: "24/7", label: t("language") === "vi" ? "Hỗ trợ" : "Support" },
               ].map((stat, index) => (
                 <div key={index}>
                   <div className="text-2xl font-bold text-gradient">{stat.number}</div>
@@ -56,6 +71,7 @@ export default function RegisterPage() {
           <RegisterForm />
         </div>
       </div>
-    </div>
+      </div>
+    </ClientOnly>
   )
 }
